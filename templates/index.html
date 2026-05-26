@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spendlog — Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../static/style.css" />
+</head>
+<body>
+  <!-- ── Header ──────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon">◈</span>
+        <span class="brand-name">Spendlog</span>
+      </div>
+      <nav class="tab-nav">
+        <button class="tab-btn active" data-tab="expenses">Expenses</button>
+        <button class="tab-btn" data-tab="summary">Summary</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ── Main ────────────────────────────────────────────── -->
+  <main class="main-content">
+
+    <!-- ── EXPENSES TAB ──────────────────────────────────── -->
+    <section id="tab-expenses" class="tab-panel active">
+
+      <!-- Add / Edit Form -->
+      <div class="card form-card">
+        <div class="card-header">
+          <h2 id="form-title">Add Expense</h2>
+          <button id="cancel-edit-btn" class="btn btn-ghost hidden">✕ Cancel</button>
+        </div>
+        <div id="form-error" class="form-error hidden"></div>
+
+        <div class="form-grid">
+          <div class="field field-title">
+            <label for="f-title">Title <span class="req">*</span></label>
+            <input id="f-title" type="text" maxlength="200" placeholder="e.g. Coffee at Starbucks" autocomplete="off" />
+          </div>
+
+          <div class="field field-amount">
+            <label for="f-amount">Amount <span class="req">*</span></label>
+            <div class="input-prefix-wrap">
+              <span class="input-prefix">₹</span>
+              <input id="f-amount" type="number" min="0.01" max="9999999" step="0.01" placeholder="0.00" />
+            </div>
+          </div>
+
+          <div class="field field-cat">
+            <label for="f-category">Category <span class="req">*</span></label>
+            <select id="f-category">
+              <option value="">— select —</option>
+              <option value="Food">Food</option>
+              <option value="Transport">Transport</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Bills">Bills</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="field field-date">
+            <label for="f-date">Date <span class="req">*</span></label>
+            <input id="f-date" type="date" />
+          </div>
+
+          <div class="field field-note">
+            <label for="f-note">Note <span class="opt">(optional)</span></label>
+            <input id="f-note" type="text" maxlength="1000" placeholder="Any details..." autocomplete="off" />
+          </div>
+
+          <div class="field field-submit">
+            <button id="submit-btn" class="btn btn-primary">＋ Add Expense</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="card filter-card">
+        <div class="filters-row">
+          <div class="filter-group">
+            <label for="fil-cat">Category</label>
+            <select id="fil-cat">
+              <option value="">All</option>
+              <option value="Food">Food</option>
+              <option value="Transport">Transport</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Bills">Bills</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="fil-from">From</label>
+            <input id="fil-from" type="date" />
+          </div>
+          <div class="filter-group">
+            <label for="fil-to">To</label>
+            <input id="fil-to" type="date" />
+          </div>
+          <div class="filter-group filter-search">
+            <label for="fil-title">Search</label>
+            <input id="fil-title" type="text" maxlength="200" placeholder="Title keyword..." />
+          </div>
+          <div class="filter-actions">
+            <button id="apply-filter-btn" class="btn btn-secondary">Filter</button>
+            <button id="clear-filter-btn" class="btn btn-ghost">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- List -->
+      <div class="list-meta">
+        <span id="list-count"></span>
+      </div>
+      <div id="expense-list" class="expense-list">
+        <div class="list-loading">Loading…</div>
+      </div>
+    </section>
+
+    <!-- ── SUMMARY TAB ──────────────────────────────────── -->
+    <section id="tab-summary" class="tab-panel">
+      <div class="card summary-card">
+        <div class="summary-header">
+          <div>
+            <h2>Summary</h2>
+            <p id="summary-period-label" class="summary-period-label">Last 12 months</p>
+          </div>
+          <div class="summary-period-nav" role="tablist" aria-label="Summary period">
+            <button type="button" class="summary-period-btn" data-period="daily">Daily</button>
+            <button type="button" class="summary-period-btn" data-period="weekly">Weekly</button>
+            <button type="button" class="summary-period-btn active" data-period="monthly">Monthly</button>
+            <button type="button" class="summary-period-btn" data-period="yearly">Yearly</button>
+          </div>
+        </div>
+
+        <div id="summary-error" class="form-error hidden"></div>
+
+        <div class="summary-chart-wrap">
+          <canvas id="summary-chart" aria-label="Spending line chart"></canvas>
+        </div>
+
+        <div id="summary-body">
+          <div class="list-loading">Loading…</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ── Delete Confirm Modal ──────────────────────────── -->
+  <div id="delete-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3>Delete expense?</h3>
+      <p id="delete-modal-title" class="modal-subtitle"></p>
+      <div class="modal-actions">
+        <button id="confirm-delete-btn" class="btn btn-danger">Delete</button>
+        <button id="cancel-delete-btn" class="btn btn-ghost">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Toast ────────────────────────────────────────── -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="../static/app.js"></script>
+</body>
+</html>
