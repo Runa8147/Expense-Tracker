@@ -1,7 +1,9 @@
 -- ============================================================
 -- Expense Tracker — Supabase Schema
--- Run this in your Supabase SQL Editor (Dashboard → SQL Editor)
 -- ============================================================
+
+-- FIRST: Enable pg_trgm extension so the index below actually works!
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 -- 1. Create the expenses table
 CREATE TABLE IF NOT EXISTS public.expenses (
@@ -29,25 +31,10 @@ CREATE TRIGGER expenses_updated_at
     FOR EACH ROW
     EXECUTE FUNCTION public.set_updated_at();
 
--- 3. Indexes for common query patterns
+-- 3. Indexes for common query patterns (Now this will run perfectly)
 CREATE INDEX IF NOT EXISTS idx_expenses_date      ON public.expenses (date DESC);
 CREATE INDEX IF NOT EXISTS idx_expenses_category  ON public.expenses (category);
 CREATE INDEX IF NOT EXISTS idx_expenses_title_trgm ON public.expenses USING gin (title gin_trgm_ops);
 
--- Enable pg_trgm for partial-text search on title
-CREATE EXTENSION IF NOT EXISTS pg_trgm;
-
 -- 4. Row Level Security
---    Since this is a single-user local app with no auth, we disable RLS
---    but leave the policy structure ready if you add auth later.
 ALTER TABLE public.expenses DISABLE ROW LEVEL SECURITY;
-
--- ============================================================
--- Optional: seed some sample data to test with
--- ============================================================
--- INSERT INTO public.expenses (title, amount, category, date, note) VALUES
---     ('Coffee at Starbucks',    350,   'Food',          CURRENT_DATE,       'Morning ritual'),
---     ('Metro monthly pass',    1500,   'Transport',     CURRENT_DATE - 2,   NULL),
---     ('Electricity bill',      2800,   'Bills',         CURRENT_DATE - 5,   'May bill'),
---     ('Dinner with friends',   1200,   'Food',          CURRENT_DATE - 7,   'Italian place'),
---     ('Amazon order',          4599,   'Shopping',      CURRENT_DATE - 10,  'Books');
